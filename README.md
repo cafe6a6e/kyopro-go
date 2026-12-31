@@ -42,11 +42,16 @@ Run all commands below in the repository.
 
 The example is [practice2 A](https://atcoder.jp/contests/practice2/tasks/practice2_a).
 
-**1. Write your solution** in `solutions/{platform}/{contest}/{task}/main.go`. `solutions/sample.go` already solves this problem and is a good template.
+**1. Create the files** of the contest, then write your solution in the `main.go` of the task.
 
 ```sh
-mkdir -p solutions/atcoder/practice2/a
-cp solutions/sample.go solutions/atcoder/practice2/a/main.go
+go run ./cmd/kp new --platform atcoder -c practice2
+```
+
+```
+created solutions/atcoder/practice2/a/main.go (1 samples)
+created solutions/atcoder/practice2/b/main.go (1 samples)
+...
 ```
 
 **2. Test it** against the samples.
@@ -82,7 +87,18 @@ AC  60 ms, 14512 KiB
 https://atcoder.jp/contests/practice2/submissions/...
 ```
 
-Your solutions are not tracked by Git. Only `solutions/sample.go` is.
+Your solutions are not tracked by Git. Only the template, `solutions/sample.go`, is.
+
+## Start a contest
+
+`kp new` creates `solutions/{platform}/{contest}/{task}/main.go` from the template `solutions/sample.go`. Existing files are never overwritten.
+
+```sh
+go run ./cmd/kp new --platform atcoder -c abc100          # all tasks
+go run ./cmd/kp new --platform atcoder -c abc100 -t a,b   # some tasks
+```
+
+Before a contest starts, AtCoder tasks are guessed from the point table, so run it again after the start. On Codeforces, give the tasks with `-t`.
 
 ## Libraries
 

@@ -19,7 +19,8 @@ type AtCoder struct {
 	Contest, Task string
 	Session       string // REVEL_SESSION cookie
 
-	screenName string
+	screenName  string
+	screenNames map[string]string // task letter to screen name, once listed
 }
 
 func (a *AtCoder) Toolchain() string { return "go1.25.1" }
@@ -52,6 +53,88 @@ func (a *AtCoder) taskScreenName() (string, error) {
 }
 
 var taskLink = regexp.MustCompile(`<a href="/contests/[^/"]+/tasks/([^"/?]+)">([^<]*)</a>`)
+
+// Tasks lists the task letters of the contest in order.
+func (a *AtCoder) Tasks() ([]string, error) {
+	page, err := a.get("/contests/" + a.Contest + "/tasks")
+	if err != nil {
+		return nil, err
+	}
+	a.screenNames = parseTasks(page)
+	letters := parseLetters(page)
+	if len(letters) == 0 {
+		return nil, errors.New("no tasks found")
+	}
+	return letters, nil
+}
+
+// SamplesOf returns the sample cases of another task of the contest. Tasks must
+// have been called.
+func (a *AtCoder) SamplesOf(task string) ([]judge.Sample, error) {
+	name, ok := a.screenNames[strings.ToLower(task)]
+	if !ok {
+		return nil, fmt.Errorf("task %q not found in %s", task, a.Contest)
+	}
+	one := &AtCoder{Contest: a.Contest, Task: task, Session: a.Session, screenName: name}
+	return one.Samples()
+}
+
+// parseLetters returns the letter of each task in the order of the list.
+func parseLetters(page string) []string {
+	var letters []string
+	seen := map[string]bool{}
+	for _, m := range taskLink.FindAllStringSubmatch(page, -1) {
+		if name := m[1]; !seen[name] {
+			seen[name] = true
+			letters = append(letters, strings.ToLower(m[2]))
+		}
+	}
+	return letters
+}
+
+// PlannedTasks reads the task letters from the point table of the contest top
+// page, which is public before the contest starts. The table can be
+// provisional, and some contests have none.
+func (a *AtCoder) PlannedTasks() ([]string, error) {
+	page, err := a.get("/contests/" + a.Contest)
+	if err != nil {
+		return nil, err
+	}
+	letters := parsePointTable(page)
+	if len(letters) == 0 {
+		return nil, errors.New("the contest page has no point table")
+	}
+	return letters, nil
+}
+
+var (
+	htmlComment = regexp.MustCompile(`(?s)<!--.*?-->`)
+	htmlTable   = regexp.MustCompile(`(?s)<table.*?</table>`)
+	tableCell   = regexp.MustCompile(`(?s)<t[hd][^>]*>(.*?)</t[hd]>`)
+	htmlTag     = regexp.MustCompile(`<[^>]*>`)
+	taskLetter  = regexp.MustCompile(`^(?:[A-Z]|Ex)$`)
+)
+
+// parsePointTable returns the task letters of the tables headed "問題" or
+// "Task". The letters are in a column or in a row, and appear once for each
+// language.
+func parsePointTable(page string) []string {
+	var letters []string
+	seen := map[string]bool{}
+	for _, table := range htmlTable.FindAllString(htmlComment.ReplaceAllString(page, ""), -1) {
+		for i, m := range tableCell.FindAllStringSubmatch(table, -1) {
+			text := strings.TrimSpace(htmlTag.ReplaceAllString(m[1], ""))
+			if i == 0 && text != "問題" && text != "Task" {
+				break
+			}
+			if letter := strings.ToLower(text); taskLetter.MatchString(text) && !seen[letter] {
+				seen[letter] = true
+				letters = append(letters, letter)
+			}
+		}
+	}
+	return letters
+}
 
 // parseTasks maps task letters to screen names. The first link of a task in the
 // list is its letter, which is a number such as "005" in some contests. The end

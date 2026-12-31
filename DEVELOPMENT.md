@@ -6,12 +6,12 @@ This document is for changing `kp` or the libraries. To use them, see [README.md
 
 | Path | Contents |
 |---|---|
-| `cmd/kp` | command line, `.env`, the submit flow; `system.go` has the OS specific commands |
+| `cmd/kp` | command line, `.env`, the submit flow; `new.go` creates the files of a contest, `system.go` has the OS specific commands |
 | `internal/bundle` | copies library code into a solution |
 | `internal/judge` | builds a solution and runs the samples |
 | `internal/platform` | AtCoder and Codeforces: samples, submit URL, results |
 | `lib/` | libraries for solutions |
-| `solutions/` | your solutions (only `sample.go` is tracked) |
+| `solutions/` | your solutions (only `sample.go`, the template of `kp new`, is tracked) |
 
 ## Testing
 

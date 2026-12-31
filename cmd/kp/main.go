@@ -1,4 +1,5 @@
 // Command kp tests a Go solution against the samples and helps submit it.
+// "kp new" creates the files of a contest.
 package main
 
 import (
@@ -210,6 +211,9 @@ func checkPublished(path string) error {
 }
 
 func run(args []string) error {
+	if len(args) > 0 && args[0] == "new" {
+		return runNew(args[1:])
+	}
 	o, err := parse(args)
 	if err != nil {
 		return err

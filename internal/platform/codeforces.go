@@ -71,6 +71,37 @@ func (c *Codeforces) Samples() ([]judge.Sample, error) {
 	}
 }
 
+// Tasks lists the problem letters of the contest in order. The API accepts
+// anonymous requests only without further parameters.
+func (c *Codeforces) Tasks() ([]string, error) {
+	body, err := get(codeforcesBase+"/api/contest.standings?contestId="+url.QueryEscape(c.Contest), nil)
+	if err != nil {
+		return nil, err
+	}
+	return parseProblems([]byte(body))
+}
+
+func parseProblems(body []byte) ([]string, error) {
+	var res struct {
+		Status, Comment string
+		Result          struct{ Problems []struct{ Index string } }
+	}
+	if err := json.Unmarshal(body, &res); err != nil {
+		return nil, err
+	}
+	if res.Status != "OK" {
+		return nil, fmt.Errorf("codeforces API: %s", res.Comment)
+	}
+	var letters []string
+	for _, p := range res.Result.Problems {
+		letters = append(letters, strings.ToLower(p.Index))
+	}
+	if len(letters) == 0 {
+		return nil, errors.New("no problems found")
+	}
+	return letters, nil
+}
+
 type companionProblem struct {
 	URL   string `json:"url"`
 	Tests []struct {
