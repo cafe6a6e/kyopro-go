@@ -77,6 +77,7 @@ var (
 | `lib/input` | 入力の読み込み |
 | `lib/dsu` | Union Find |
 | `lib/fenwick` | Fenwick Tree (1 点加算、区間和) |
+| `lib/mathx` | 数学 (Floor Sum) |
 
 ## 提出
 
