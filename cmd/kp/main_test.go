@@ -10,6 +10,7 @@ func TestEdited(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("HOME", dir)
 	t.Setenv("XDG_CACHE_HOME", dir)
+	t.Setenv("LocalAppData", dir)
 
 	out := filepath.Join(dir, "main.submit.go")
 	if !edited(out, []byte("a")) {

@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -79,6 +80,9 @@ func Test(source, toolchain string, samples []Sample, timeout time.Duration) (bo
 		}
 	}
 	bin := filepath.Join(tmp, "solution")
+	if runtime.GOOS == "windows" {
+		bin += ".exe"
+	}
 	build := exec.Command("go", "build", "-o", bin, ".")
 	build.Dir = tmp
 	if toolchain != "" {

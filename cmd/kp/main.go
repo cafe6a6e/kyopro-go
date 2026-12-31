@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -297,14 +296,14 @@ func submit(p platform.Platform, path string) error {
 	if err != nil {
 		return err
 	}
-	copyCmd := exec.Command("pbcopy")
-	copyCmd.Stdin = strings.NewReader(string(code))
-	copyCmd.Env = append(os.Environ(), "LANG=en_US.UTF-8")
-	if err := copyCmd.Run(); err != nil {
-		return fmt.Errorf("copy to clipboard: %w", err)
+	if err := copyToClipboard(string(code)); err != nil {
+		// Submitting still works by copying the file by hand.
+		fmt.Printf("cannot use the clipboard: %v\nCopy the contents of %s yourself.\n", err, path)
+	} else {
+		fmt.Printf("Copied %s to the clipboard.\n", path)
 	}
-	fmt.Printf("Copied %s to the clipboard.\nPaste it at %s\nchoose %q, and press Submit.\n", path, url, p.Language())
-	if err := exec.Command("open", url).Run(); err != nil {
+	fmt.Printf("Paste it at %s\nchoose %q, and press Submit.\n", url, p.Language())
+	if err := openBrowser(url); err != nil {
 		fmt.Println("open the URL yourself:", err)
 	}
 	if statusErr != nil {
