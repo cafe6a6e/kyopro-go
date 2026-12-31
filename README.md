@@ -83,6 +83,7 @@ var (
 | `lib/maxflow` | 最大流 (Dinic)、最小カット |
 | `lib/mincostflow` | 最小費用流 |
 | `lib/convolution` | 畳み込み (mod 998244353) |
+| `lib/scc` | 強連結成分分解 |
 
 ## 提出
 
