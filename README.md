@@ -70,6 +70,14 @@ var (
 
 ほかに `Index`, `Float`, `Ints` があります。型が混ざる行は `input.Slice(n, 読み方の関数)` で読みます。
 
+## ライブラリ
+
+| パッケージ | 内容 |
+|---|---|
+| `lib/input` | 入力の読み込み |
+| `lib/dsu` | Union Find |
+| `lib/fenwick` | Fenwick Tree (1 点加算、区間和) |
+
 ## 提出
 
 提出フォームは自動送信を防ぐ仕組み (Cloudflare Turnstile) で保護されているため、送信は手で行います。
