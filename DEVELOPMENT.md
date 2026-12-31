@@ -20,7 +20,7 @@ go test ./cmd/... ./internal/... ./lib/...
 go vet ./cmd/... ./internal/... ./lib/...
 ```
 
-Do not use `./...`. Directories under `solutions/` hold both `main.go` and `main.submit.go`, which declare `main` twice.
+These leave out `solutions/`, where an unfinished solution may not compile.
 
 Test a library against a brute force solution on random inputs, as the existing tests do.
 
@@ -48,7 +48,7 @@ Code written with generative AI must be public before it is used in a contest. T
 
 ## How bundling works
 
-- If a solution imports `kyopro-go/lib/...`, `kp` writes `<name>.submit.go`. Otherwise it submits the source as it is.
+- If a solution imports `kyopro-go/lib/...`, `kp` writes `submit/<name>.go`, in a directory of its own so that editors do not see `main` twice. Otherwise it submits the source as it is.
 - Only the declarations in use are copied. All methods of a used type are included.
 - Names get the package as a prefix (`dsu.New` becomes `dsu_New`), and the needed standard imports are added.
 - A checksum of each generated file is kept in the user cache directory. A file that does not match it counts as edited by hand, and is not overwritten or removed.

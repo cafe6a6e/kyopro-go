@@ -61,7 +61,7 @@ go run ./cmd/kp --platform atcoder -c practice2 -t a
 ```
 
 ```
-bundled: .../solutions/atcoder/practice2/a/main.submit.go
+bundled: .../solutions/atcoder/practice2/a/submit/main.go
 1: AC (279 ms)
 1/1 passed
 ```
@@ -102,7 +102,7 @@ Before a contest starts, AtCoder tasks are guessed from the point table, so run 
 
 ## Libraries
 
-Import `kyopro-go/lib/<name>`. `kp` copies what you use into `main.submit.go`.
+Import `kyopro-go/lib/<name>`. `kp` copies what you use into `submit/main.go`.
 
 | You want to | Package | Main calls |
 |---|---|---|
@@ -162,14 +162,13 @@ For rows of mixed types, use `input.Slice(n, read)`, where `read` is a function 
 | `cannot use the clipboard` | Copy the file shown in the message yourself. On Linux, install `wl-copy`, `xclip` or `xsel`. |
 | No verdict appears, or `not logged in` | Update `REVEL_SESSION` in `.env`. |
 | `timed out waiting for the result` | Run the command again and press Submit within 10 minutes. |
-| Your editor reports `main redeclared` | This is expected: `main.go` and `main.submit.go` share a directory. `kp` is not affected. |
-| `main.submit.go was edited by hand` | To use your edit, give the file as an argument (below). To regenerate it, delete it. |
+| `submit/main.go was edited by hand` | To use your edit, give the file as an argument (below). To regenerate it, delete it. |
 | `cannot get samples` | Add them by hand as `samples/1.in` and `samples/1.out` next to `main.go`. |
 
 To submit an edited file:
 
 ```sh
-go run ./cmd/kp --platform atcoder -c practice2 -t a --submit solutions/atcoder/practice2/a/main.submit.go
+go run ./cmd/kp --platform atcoder -c practice2 -t a --submit solutions/atcoder/practice2/a/submit/main.go
 ```
 
 ## Codeforces

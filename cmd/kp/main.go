@@ -149,8 +149,11 @@ func edited(out string, current []byte) bool {
 
 // prepare returns the file to test and submit, bundling the library if needed.
 // A bundle that was edited by hand is never overwritten or removed.
+//
+// The bundle goes to submit/ beside the source. In the same directory, both
+// files would be one package that declares main twice.
 func prepare(source string) (string, error) {
-	out := strings.TrimSuffix(source, ".go") + ".submit.go"
+	out := filepath.Join(filepath.Dir(source), "submit", filepath.Base(source))
 	code, sources, ok, err := bundle.Bundle(source, libPrefix)
 	if err != nil {
 		return "", err
@@ -163,7 +166,11 @@ func prepare(source string) (string, error) {
 	if !ok {
 		// Remove an outdated bundle so that it is not submitted by mistake.
 		if exists && !edited(out, old) {
-			return source, os.Remove(out)
+			if err := os.Remove(out); err != nil {
+				return "", err
+			}
+			// Fails, as it should, if anything else is in the directory.
+			os.Remove(filepath.Dir(out))
 		}
 		return source, nil
 	}
@@ -175,6 +182,9 @@ func prepare(source string) (string, error) {
 		if s.Problem != "" {
 			fmt.Printf("warning: %s: %s\n", s.File, s.Problem)
 		}
+	}
+	if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
+		return "", err
 	}
 	if err := os.WriteFile(out, code, 0o644); err != nil {
 		return "", err
