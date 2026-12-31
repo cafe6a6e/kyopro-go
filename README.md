@@ -6,9 +6,7 @@ Solve AtCoder and Codeforces problems in Go. The `kp` command and a set of libra
 - generate a single file to submit, with the libraries you use copied into it,
 - open the submit page and see the verdict in your terminal.
 
-**Pasting the code and pressing Submit is up to you.** The judges protect their submit forms against automation.
-
-It runs on macOS, Linux and Windows.
+**Pasting the code and pressing Submit is up to you.**
 
 ## Setup
 
@@ -42,7 +40,7 @@ Run all commands below in the repository.
 
 The example is [practice2 A](https://atcoder.jp/contests/practice2/tasks/practice2_a).
 
-**1. Create the files** of the contest, then write your solution in the `main.go` of the task.
+**1. Create the files** of the contest, then write your solution in the `main.go` of the task. Each `main.go` starts as a copy of the template `solutions/sample.go`.
 
 ```sh
 go run ./cmd/kp new --platform atcoder -c practice2
@@ -53,6 +51,8 @@ created solutions/atcoder/practice2/a/main.go (1 samples)
 created solutions/atcoder/practice2/b/main.go (1 samples)
 ...
 ```
+
+Existing files are never overwritten. Before an AtCoder contest starts, the tasks are guessed from the point table, so run the command again after the start.
 
 **2. Test it** against the samples.
 
@@ -87,18 +87,7 @@ AC  60 ms, 14512 KiB
 https://atcoder.jp/contests/practice2/submissions/...
 ```
 
-Your solutions are not tracked by Git. Only the template, `solutions/sample.go`, is.
-
-## Start a contest
-
-`kp new` creates `solutions/{platform}/{contest}/{task}/main.go` from the template `solutions/sample.go`. Existing files are never overwritten.
-
-```sh
-go run ./cmd/kp new --platform atcoder -c abc100          # all tasks
-go run ./cmd/kp new --platform atcoder -c abc100 -t a,b   # some tasks
-```
-
-Before a contest starts, AtCoder tasks are guessed from the point table, so run it again after the start. On Codeforces, give the tasks with `-t`.
+Git tracks the template but not your solutions.
 
 ## Libraries
 
@@ -127,31 +116,92 @@ For a priority queue, use `container/heap` from the standard library.
 
 ## Reading input
 
-Declare the input before your algorithm. The variables are read from top to bottom.
+Declare the input before your algorithm. The variables are read from top to bottom. Line breaks and spaces are treated the same.
 
 ```go
 in := input.New(os.Stdin)
 var (
-	n     = in.Int()
-	m     = in.Int()
-	a     = in.Ints(n)
-	edges = in.IndexMatrix(m, 2) // 1-indexed pairs, converted to 0-indexed
+	n = in.Int()
+	a = in.Ints(n)
 )
 ```
 
-| Rust `input!` | Go |
-|---|---|
-| `x: i64` | `in.Int()` |
-| `x: Usize1` | `in.Index()` |
-| `x: f64` | `in.Float()` |
-| `s: Chars` | `in.String()` |
-| `a: [i64; n]` | `in.Ints(n)` |
-| `a: [Usize1; n]` | `in.Indexes(n)` |
-| `grid: [Chars; h]` | `in.Strings(h)` |
-| `q: [[i64; w]; h]` | `in.Matrix(h, w)` |
-| `e: [[Usize1; w]; h]` | `in.IndexMatrix(h, w)` |
+| Call | Reads | Type |
+|---|---|---|
+| `in.Int()` | an integer (64 bits) | `int` |
+| `in.Index()` | a 1-indexed number as 0-indexed | `int` |
+| `in.Float()` | a decimal number | `float64` |
+| `in.String()` | a word | `string` |
+| `in.Ints(n)` | `n` integers | `[]int` |
+| `in.Indexes(n)` | `n` 1-indexed numbers | `[]int` |
+| `in.Strings(n)` | `n` words | `[]string` |
+| `in.Matrix(h, w)` | `h` rows of `w` integers | `[][]int` |
+| `in.IndexMatrix(h, w)` | `h` rows of `w` 1-indexed numbers | `[][]int` |
+| `input.Slice(n, read)` | `n` values, each read by `read` | a slice |
 
-For rows of mixed types, use `input.Slice(n, read)`, where `read` is a function that reads one row.
+### Weighted edges
+
+`N M`, then `M` lines of `u v cost`, where `u` and `v` are 1-indexed.
+
+```go
+type edge struct{ u, v, cost int } // int is 64 bits
+
+in := input.New(os.Stdin)
+var (
+	n     = in.Int()
+	m     = in.Int()
+	edges = input.Slice(m, func() edge {
+		return edge{in.Index(), in.Index(), in.Int()}
+	})
+)
+```
+
+Without costs, `in.IndexMatrix(m, 2)` is enough.
+
+### Maze
+
+`H W`, the start, the goal, then `H` rows such as `.#..`.
+
+```go
+in := input.New(os.Stdin)
+var (
+	h, w   = in.Int(), in.Int()
+	sy, sx = in.Index(), in.Index()
+	gy, gx = in.Index(), in.Index()
+	maze   = in.Strings(h) // maze[y][x] == '#' is a wall
+)
+```
+
+To change cells, copy a row with `[]byte(maze[y])`.
+
+### Rows of different lengths
+
+`N`, then `N` lines of `k a_1 ... a_k`.
+
+```go
+in := input.New(os.Stdin)
+var (
+	n    = in.Int()
+	rows = input.Slice(n, func() []int { return in.Ints(in.Int()) })
+)
+```
+
+### Queries of different types
+
+Read them in the loop: `0 p x` or `1 l r`.
+
+```go
+for range q {
+	switch in.Int() {
+	case 0:
+		p, x := in.Int(), in.Int()
+		// ...
+	case 1:
+		l, r := in.Int(), in.Int()
+		// ...
+	}
+}
+```
 
 ## Troubleshooting
 
@@ -162,14 +212,8 @@ For rows of mixed types, use `input.Slice(n, read)`, where `read` is a function 
 | `cannot use the clipboard` | Copy the file shown in the message yourself. On Linux, install `wl-copy`, `xclip` or `xsel`. |
 | No verdict appears, or `not logged in` | Update `REVEL_SESSION` in `.env`. |
 | `timed out waiting for the result` | Run the command again and press Submit within 10 minutes. |
-| `submit/main.go was edited by hand` | To use your edit, give the file as an argument (below). To regenerate it, delete it. |
+| `submit/main.go was edited by hand` | To use your edit, give it as the `file` argument ([Options](#options)). To regenerate it, delete it. |
 | `cannot get samples` | Add them by hand as `samples/1.in` and `samples/1.out` next to `main.go`. |
-
-To submit an edited file:
-
-```sh
-go run ./cmd/kp --platform atcoder -c practice2 -t a --submit solutions/atcoder/practice2/a/submit/main.go
-```
 
 ## Codeforces
 
@@ -181,19 +225,35 @@ go run ./cmd/kp --platform codeforces -c 4 -t a
 
 ## Options
 
+In the usage lines, options in `[ ]` can be left out.
+
+### Test and submit
+
 ```
-go run ./cmd/kp --platform PLATFORM -c CONTEST -t TASK [options] [file]
+go run ./cmd/kp --platform PLATFORM -c CONTEST -t TASK [--submit] [-f] [--timeout TIME] [file]
 ```
 
-| Option | Meaning |
-|---|---|
-| `--platform` | `atcoder` or `codeforces` |
-| `-c`, `--contest` | contest ID, such as `abc100` |
-| `-t`, `--task` | task letter, such as `b`. For typical90, `e` or `005`. |
-| `--submit` | submit after testing |
-| `-f`, `--force` | submit even if a test fails |
-| `--timeout` | time limit for each sample (default `5s`) |
-| `file` | source file to use instead of `main.go` |
+| Option | Required | Meaning |
+|---|---|---|
+| `--platform` | o | `atcoder` or `codeforces` |
+| `-c`, `--contest` | o | contest ID, such as `abc100` |
+| `-t`, `--task` | o | task letter, such as `b`. For typical90, `e` or `005`. |
+| `--submit` | | submit after testing |
+| `-f`, `--force` | | submit even if a test fails |
+| `--timeout` | | time limit for each sample (default `5s`) |
+| `file` | | source file to use instead of `main.go` |
+
+### Start a contest
+
+```
+go run ./cmd/kp new --platform PLATFORM -c CONTEST [-t TASKS]
+```
+
+| Option | Required | Meaning |
+|---|---|---|
+| `--platform` | o | `atcoder` or `codeforces` |
+| `-c`, `--contest` | o | contest ID, such as `abc100` |
+| `-t`, `--task` | | tasks separated by commas, such as `a,b` (default: all tasks). Needed when the tasks cannot be found, as on Codeforces before the start. |
 
 ---
 
