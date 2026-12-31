@@ -20,10 +20,6 @@ import (
 	"golang.org/x/tools/go/packages"
 )
 
-// buildTag keeps the generated main from colliding with the original one in the
-// same directory.
-const buildTag = "//go:build ignore\n\n"
-
 // decl is one package level declaration of the library.
 type decl struct {
 	pkg   *packages.Package
@@ -184,7 +180,6 @@ func Bundle(path, libPrefix string) (src []byte, sources []Source, ok bool, err 
 	}
 
 	var out bytes.Buffer
-	out.WriteString(buildTag)
 	if err := format.Node(&out, fset, file); err != nil {
 		return nil, nil, false, err
 	}

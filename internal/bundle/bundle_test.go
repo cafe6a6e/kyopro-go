@@ -10,15 +10,18 @@ import (
 
 const prefix = "kyopro-go/internal/bundle/testdata/lib/"
 
-// run compiles and runs a single file the way a judge would.
+// run compiles and runs a single file the way a judge would: as the package of
+// a directory, where build constraints apply.
 func run(t *testing.T, src []byte) string {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "main.go")
-	if err := os.WriteFile(path, src, 0o644); err != nil {
-		t.Fatal(err)
+	dir := t.TempDir()
+	for name, body := range map[string][]byte{"go.mod": []byte("module main\n\ngo 1.25\n"), "Main.go": src} {
+		if err := os.WriteFile(filepath.Join(dir, name), body, 0o644); err != nil {
+			t.Fatal(err)
+		}
 	}
-	cmd := exec.Command("go", "run", path)
-	cmd.Env = append(os.Environ(), "GO111MODULE=off") // no access to this module
+	cmd := exec.Command("go", "run", ".")
+	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("%v\n%s\n%s", err, out, src)

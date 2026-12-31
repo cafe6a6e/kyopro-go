@@ -67,10 +67,20 @@ func Test(source, toolchain string, samples []Sample, timeout time.Duration) (bo
 	}
 	defer os.RemoveAll(tmp)
 
+	// Build as the only file of a new module, as a judge does. Naming the file on
+	// the command line instead would ignore its build constraints.
+	code, err := os.ReadFile(source)
+	if err != nil {
+		return false, err
+	}
+	for name, body := range map[string][]byte{"go.mod": []byte("module main\n\ngo 1.25\n"), "Main.go": code} {
+		if err := os.WriteFile(filepath.Join(tmp, name), body, 0o644); err != nil {
+			return false, err
+		}
+	}
 	bin := filepath.Join(tmp, "solution")
-	build := exec.Command("go", "build", "-o", bin, source)
-	build.Dir = filepath.Dir(source)
-	build.Args[len(build.Args)-1] = filepath.Base(source)
+	build := exec.Command("go", "build", "-o", bin, ".")
+	build.Dir = tmp
 	if toolchain != "" {
 		build.Env = append(os.Environ(), "GOTOOLCHAIN="+toolchain)
 	}

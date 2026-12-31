@@ -30,6 +30,10 @@ cp solutions/sample.go solutions/atcoder/practice2/a/main.go
 
 `kyopro-go/lib/...` を import している場合は、使っている宣言を展開した `main.submit.go` を作り、それをテスト・提出します。
 
+`main.go` と `main.submit.go` は同じディレクトリで `main` が重複するため、エディタや `go vet ./...` はエラーを出します (`kp` の動作には影響しません)。
+ライブラリとツールの確認は `go test ./cmd/... ./internal/... ./lib/...` を使ってください。
+ジャッジでコンパイルできなくなるので、`main.submit.go` に `//go:build ignore` は付けないでください。
+
 展開した各ファイルの先頭には、公開場所がコメントで入ります。
 
 ```go
