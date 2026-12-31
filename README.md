@@ -89,6 +89,9 @@ var (
 | `lib/segtree` | セグメント木 (任意のモノイド) |
 | `lib/lazysegtree` | 遅延セグメント木 |
 | `lib/modint` | 剰余環の演算 (固定の法、実行時に決める法) |
+| `lib/orderedset` | 順序付き集合、多重集合 (C++ の `set` / `multiset`) |
+
+標準ライブラリでできることは自作しません。たとえば優先度付きキューは `container/heap` を使います。
 
 ## 提出
 
