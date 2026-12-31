@@ -87,6 +87,7 @@ var (
 | `lib/twosat` | 2-SAT |
 | `lib/suffixarray` | 接尾辞配列 (SA-IS)、LCP 配列 |
 | `lib/segtree` | セグメント木 (任意のモノイド) |
+| `lib/lazysegtree` | 遅延セグメント木 |
 
 ## 提出
 
