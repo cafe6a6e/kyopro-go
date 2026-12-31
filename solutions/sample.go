@@ -18,17 +18,15 @@ func main() {
 	var (
 		n       = in.Int()
 		q       = in.Int()
-		queries = input.Slice(q, func() (x struct{ t, u, v int }) {
-			x.t, x.u, x.v = in.Int(), in.Int(), in.Int()
-			return
-		})
+		queries = in.Matrix(q, 3) // t u v
 	)
 
 	d := dsu.New(n)
 	for _, x := range queries {
-		if x.t == 0 {
-			d.Merge(x.u, x.v)
-		} else if d.Same(x.u, x.v) {
+		t, u, v := x[0], x[1], x[2]
+		if t == 0 {
+			d.Merge(u, v)
+		} else if d.Same(u, v) {
 			fmt.Fprintln(out, 1)
 		} else {
 			fmt.Fprintln(out, 0)

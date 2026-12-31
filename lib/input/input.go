@@ -5,7 +5,7 @@
 //	var (
 //		n     = in.Int()
 //		a     = in.Indexes(n)
-//		edges = input.Slice(n-1, func() [2]int { return [2]int{in.Index(), in.Index()} })
+//		edges = in.IndexMatrix(n-1, 2)
 //	)
 //
 // The variables of a var block inside a function are read from top to bottom.
@@ -78,6 +78,16 @@ func (r *Reader) Indexes(n int) []int {
 // Strings reads n words, such as the rows of a grid without spaces.
 func (r *Reader) Strings(n int) []string {
 	return Slice(n, r.String)
+}
+
+// Matrix reads h rows of w integers, such as queries or weighted edges.
+func (r *Reader) Matrix(h, w int) [][]int {
+	return Slice(h, func() []int { return r.Ints(w) })
+}
+
+// IndexMatrix is Matrix for 1-indexed numbers, such as the ends of edges.
+func (r *Reader) IndexMatrix(h, w int) [][]int {
+	return Slice(h, func() []int { return r.Indexes(w) })
 }
 
 // Slice calls read n times and collects the results.

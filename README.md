@@ -59,11 +59,12 @@ var (
 	a     = in.Indexes(n) // 1-indexed の値を 0-indexed にする (Usize1)
 	s     = in.String()
 	grid  = in.Strings(n)
-	edges = input.Slice(n-1, func() [2]int { return [2]int{in.Index(), in.Index()} })
+	edges = in.IndexMatrix(n-1, 2) // 辺のような 1-indexed の組
+	qs    = in.Matrix(q, 3)        // 1 行に 3 個の整数が q 行
 )
 ```
 
-ほかに `Index`, `Float`, `Ints` があります。
+ほかに `Index`, `Float`, `Ints` があります。型が混ざる行は `input.Slice(n, 読み方の関数)` で読みます。
 
 ## 提出
 

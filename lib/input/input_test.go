@@ -6,6 +6,17 @@ import (
 	"testing"
 )
 
+func TestMatrix(t *testing.T) {
+	in := New(strings.NewReader("1 2 3\n4 5 6\n1 2\n3 4"))
+	var (
+		m     = in.Matrix(2, 3)
+		edges = in.IndexMatrix(2, 2)
+	)
+	if !reflect.DeepEqual(m, [][]int{{1, 2, 3}, {4, 5, 6}}) || !reflect.DeepEqual(edges, [][]int{{0, 1}, {2, 3}}) {
+		t.Fatal(m, edges)
+	}
+}
+
 func TestReader(t *testing.T) {
 	in := New(strings.NewReader("3\n1 2 3\r\n-4 2.5  abc\n#.\n.#\n1 2\n" + strings.Repeat("x", 100000)))
 	var (
