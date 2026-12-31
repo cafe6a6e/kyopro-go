@@ -20,6 +20,8 @@ go run ./cmd/kp --platform atcoder -c practice2 -t a --submit   # テスト後�
 | `--submit` | 提出する |
 | `--timeout` | サンプル 1 件の制限時間 (既定 `5s`) |
 
+出力は単語単位の完全一致で比較します。正しい答えが複数ある問題 (スペシャルジャッジ) ではサンプルが WA になることがあるので、出力を確認して `--force` を付けてください。
+
 解答は `solutions/{platform}/{contest}/{task}/main.go` に置きます。引数でファイルを指定することもできます。
 `solutions/` は `sample.go` 以外 git 管理外です。
 
@@ -78,6 +80,8 @@ var (
 | `lib/dsu` | Union Find |
 | `lib/fenwick` | Fenwick Tree (1 点加算、区間和) |
 | `lib/mathx` | 数学 (Floor Sum) |
+| `lib/maxflow` | 最大流 (Dinic)、最小カット |
+| `lib/mincostflow` | 最小費用流 |
 
 ## 提出
 
