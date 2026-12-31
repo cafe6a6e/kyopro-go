@@ -85,6 +85,7 @@ var (
 | `lib/convolution` | 畳み込み (mod 998244353) |
 | `lib/scc` | 強連結成分分解 |
 | `lib/twosat` | 2-SAT |
+| `lib/suffixarray` | 接尾辞配列 (SA-IS)、LCP 配列 |
 
 ## 提出
 
