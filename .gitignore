@@ -1,0 +1,6 @@
+# secrets
+.env
+
+# solutions: only the sample is tracked
+/solutions/*
+!/solutions/sample.go

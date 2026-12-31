@@ -1,0 +1,84 @@
+# kyopro-go
+
+Go の競技プログラミング用ツール (`kp`) とライブラリです。macOS と Go 1.25 以上を前提にしています。
+
+## 使い方
+
+リポジトリ内で実行します。
+
+```sh
+go run ./cmd/kp --platform atcoder -c practice2 -t a            # サンプルのテストのみ
+go run ./cmd/kp --platform atcoder -c practice2 -t a --submit   # テスト後に提出
+```
+
+| オプション | 内容 |
+|---|---|
+| `--platform` | `atcoder` または `codeforces` |
+| `-c`, `--contest` | コンテスト ID (例: `abc100`) |
+| `-t`, `--task` | 問題の記号 (例: `b`) |
+| `-f`, `--force` | テストが失敗しても提出する |
+| `--submit` | 提出する |
+| `--timeout` | サンプル 1 件の制限時間 (既定 `5s`) |
+
+解答は `solutions/{platform}/{contest}/{task}/main.go` に置きます。引数でファイルを指定することもできます。
+`solutions/` は `sample.go` 以外 git 管理外です。
+
+```sh
+mkdir -p solutions/atcoder/practice2/a
+cp solutions/sample.go solutions/atcoder/practice2/a/main.go
+```
+
+`kyopro-go/lib/...` を import している場合は、使っている宣言を展開した `main.submit.go` を作り、それをテスト・提出します。
+
+展開した各ファイルの先頭には、公開場所がコメントで入ります。
+
+```go
+// Source: https://github.com/OWNER/REPO/blob/<commit>/lib/dsu/dsu.go
+// Committed: <commit timestamp>
+```
+
+生成 AI で書いたコードは事前に公開されている必要があるため、ライブラリはコンテストの前にコミットして push してください。
+未コミット・未 push の場合、テストはできますが `--submit` は止まります (`--force` でも同じ)。
+
+`main.submit.go` は提出前に手で直せます。直したファイルは上書きも削除もしません。それを使うには引数で指定します。
+
+```sh
+go run ./cmd/kp --platform atcoder -c practice2 -t a --submit solutions/atcoder/practice2/a/main.submit.go
+```
+
+作り直すときは `main.submit.go` を削除してください。
+
+## 入力 (`lib/input`)
+
+`var ( ... )` ブロックで、アルゴリズムの前に入力をまとめて宣言します。上から順に読み込みます。
+
+```go
+in := input.New(os.Stdin)
+var (
+	n     = in.Int()
+	a     = in.Indexes(n) // 1-indexed の値を 0-indexed にする (Usize1)
+	s     = in.String()
+	grid  = in.Strings(n)
+	edges = input.Slice(n-1, func() [2]int { return [2]int{in.Index(), in.Index()} })
+)
+```
+
+ほかに `Index`, `Float`, `Ints` があります。
+
+## 提出
+
+提出フォームは自動送信を防ぐ仕組み (Cloudflare Turnstile) で保護されているため、送信は手で行います。
+`--submit` はコードをクリップボードにコピーして提出ページを開きます。貼り付けて Submit を押すと、結果を取得して表示します。
+
+## 設定 (`.env`)
+
+```
+REVEL_SESSION=AtCoder にログインしたブラウザの REVEL_SESSION Cookie
+CF_HANDLE=Codeforces のハンドル (結果の取得に使用)
+```
+
+## サンプルの取得
+
+- 一度取得したサンプルは `solutions/{platform}/{contest}/{task}/samples/` の `N.in` / `N.out` を使います。手で追加しても構いません。
+- AtCoder は問題ページから取得します。
+- Codeforces は [Competitive Companion](https://github.com/jmerle/competitive-companion) で送ります。`kp` が待っている間に問題ページで拡張のボタンを押してください。
