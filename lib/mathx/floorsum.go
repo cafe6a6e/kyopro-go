@@ -1,4 +1,4 @@
-// Package mathx has number theoretic functions.
+// Package mathx has number theoretic functions: FloorSum, PowMod and InvMod.
 //
 // Port of AtCoder Library's math.hpp (CC0):
 // https://github.com/atcoder/ac-library/blob/master/atcoder/math.hpp

@@ -45,3 +45,29 @@ func TestAgainstNaive(t *testing.T) {
 		}
 	}
 }
+
+// A size that needs several levels of the transform, and the largest one.
+func TestLarge(t *testing.T) {
+	a, b := make([]int, 1234), make([]int, 2345)
+	for i := range a {
+		a[i] = rand.IntN(Mod)
+	}
+	for i := range b {
+		b[i] = rand.IntN(Mod)
+	}
+	if !slices.Equal(Convolve(a, b), naive(a, b)) {
+		t.Fatal("differs from the direct method")
+	}
+
+	// (1+x+...+x^(n-1))^2 has coefficients 1, 2, ..., n, ..., 2, 1.
+	ones := make([]int, 1<<22)
+	for i := range ones {
+		ones[i] = 1
+	}
+	c := Convolve(ones, ones)
+	for i, v := range c {
+		if v != min(i+1, len(c)-i) {
+			t.Fatalf("c[%d] = %d", i, v)
+		}
+	}
+}

@@ -67,3 +67,21 @@ func TestAgainstReachability(t *testing.T) {
 		}
 	}
 }
+
+// Misuse must panic rather than give a wrong result.
+func TestInvalid(t *testing.T) {
+	g := New(2)
+	for name, f := range map[string]func(){
+		"AddEdge(-1, 0)": func() { g.AddEdge(-1, 0) },
+		"AddEdge(0, n)":  func() { g.AddEdge(0, 2) },
+	} {
+		func() {
+			defer func() {
+				if recover() == nil {
+					t.Errorf("%s did not panic", name)
+				}
+			}()
+			f()
+		}()
+	}
+}

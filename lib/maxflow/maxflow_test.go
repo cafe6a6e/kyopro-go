@@ -89,3 +89,32 @@ func TestChangeEdge(t *testing.T) {
 		t.Fatal(f)
 	}
 }
+
+func TestSelfLoop(t *testing.T) {
+	g := New(3)
+	e := g.AddEdge(0, 0, 100)
+	if got := g.Edge(e); got != (Edge{0, 0, 100, 0}) {
+		t.Fatalf("%+v", got)
+	}
+}
+
+// Misuse must panic rather than give a wrong result.
+func TestInvalid(t *testing.T) {
+	g := New(2)
+	g.AddEdge(0, 1, 1)
+	for name, f := range map[string]func(){
+		"Flow(0, 0)":          func() { g.Flow(0, 0) },
+		"negative capacity":   func() { g.AddEdge(0, 1, -1) },
+		"vertex out of range": func() { g.AddEdge(0, 2, 1) },
+		"flow over capacity":  func() { g.ChangeEdge(0, 1, 2) },
+	} {
+		func() {
+			defer func() {
+				if recover() == nil {
+					t.Errorf("%s did not panic", name)
+				}
+			}()
+			f()
+		}()
+	}
+}

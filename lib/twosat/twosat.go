@@ -10,7 +10,7 @@ import "kyopro-go/lib/scc"
 // Solver holds the clauses over n variables.
 type Solver struct {
 	n int
-	// Vertex 2i stands for x_i == true and 2i+1 for x_i == false.
+	// Vertex 2i stands for x_i == false and 2i+1 for x_i == true, as in ACL.
 	implications *scc.Graph
 }
 
@@ -31,9 +31,9 @@ func (s *Solver) AddClause(i int, f bool, j int, g bool) {
 
 func literal(i int, value bool) int {
 	if value {
-		return 2 * i
+		return 2*i + 1
 	}
-	return 2*i + 1
+	return 2 * i
 }
 
 // Solve returns values satisfying all clauses, or ok=false if there are none.

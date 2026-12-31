@@ -55,3 +55,27 @@ func TestAgainstArray(t *testing.T) {
 		}
 	}
 }
+
+// Misuse must panic rather than give a wrong result.
+func TestInvalid(t *testing.T) {
+	tree := New(10, func(a, b int) int { return a + b }, 0)
+	all := func(int) bool { return true }
+	for name, f := range map[string]func(){
+		"Get(-1)":       func() { tree.Get(-1) },
+		"Set(n, ...)":   func() { tree.Set(10, 0) },
+		"Prod(3, 2)":    func() { tree.Prod(3, 2) },
+		"Prod(0, n+1)":  func() { tree.Prod(0, 11) },
+		"MaxRight(n+1)": func() { tree.MaxRight(11, all) },
+		"MinLeft(-1)":   func() { tree.MinLeft(-1, all) },
+		"f(e) is false": func() { tree.MaxRight(0, func(int) bool { return false }) },
+	} {
+		func() {
+			defer func() {
+				if recover() == nil {
+					t.Errorf("%s did not panic", name)
+				}
+			}()
+			f()
+		}()
+	}
+}

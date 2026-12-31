@@ -92,13 +92,13 @@ Import `kyopro-go/lib/<name>`. `kp` copies what you use into `main.submit.go`.
 |---|---|---|
 | read input | `input` | `in := input.New(os.Stdin)`, `in.Int()` |
 | merge groups, check connectivity | `dsu` | `d := dsu.New(n)`, `d.Merge(a, b)`, `d.Same(a, b)` |
-| add to elements, sum ranges | `fenwick` | `t := fenwick.New[int](n)`, `t.Add(p, x)`, `t.Sum(l, r)` |
+| add to elements, sum ranges | `fenwick` | `t := fenwick.New[int](n)`, `t.Add(p, x)`, `t.Sum(l, r)`. For `modint` values, `fenwick.NewGroup[mint](n)` |
 | query ranges (min, max, ...), update elements | `segtree` | `t := segtree.From(a, op, e)`, `t.Set(p, x)`, `t.Prod(l, r)` |
 | query and update ranges | `lazysegtree` | `t := lazysegtree.From(a, monoid)`, `t.ApplyRange(l, r, f)` |
 | keep values sorted (`set`, `multiset`) | `orderedset` | `s := orderedset.New[int]()`, `s.Add(x)`, `s.Ceil(x)` |
 | compute modulo a number | `modint` | `x := modint.New[modint.M998244353](v)`, `x.Mul(y)` |
 | multiply polynomials (mod 998244353) | `convolution` | `convolution.Convolve(a, b)` |
-| sum `floor((a*i+b)/m)` | `mathx` | `mathx.FloorSum(n, m, a, b)` |
+| sum `floor((a*i+b)/m)`, power or inverse modulo any number | `mathx` | `mathx.FloorSum(n, m, a, b)`, `mathx.PowMod(x, n, m)`, `mathx.InvMod(x, m)` |
 | find a maximum flow or minimum cut | `maxflow` | `g := maxflow.New(n)`, `g.AddEdge(u, v, cap)`, `g.Flow(s, t)` |
 | find a minimum cost flow | `mincostflow` | `g := mincostflow.New(n)`, `g.AddEdge(u, v, cap, cost)`, `g.Flow(s, t)` |
 | find strongly connected components | `scc` | `g := scc.New(n)`, `g.AddEdge(u, v)`, `g.SCC()` |

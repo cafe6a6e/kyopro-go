@@ -2,6 +2,7 @@ package mathx
 
 import (
 	"math/big"
+	"math/rand/v2"
 	"testing"
 )
 
@@ -40,4 +41,24 @@ func TestLarge(t *testing.T) {
 	check(t, 1000, big, big-1, big-1)
 	check(t, 1000, 1<<32-1, 1<<32-2, 1<<32-2)
 	check(t, 1000, 7, -big, big)
+}
+
+func TestRandom(t *testing.T) {
+	for range 3000 {
+		m := 1 + rand.IntN(1<<32-1)
+		check(t, rand.IntN(200), m, rand.IntN(2*m+1)-m, rand.IntN(2*m+1)-m)
+	}
+}
+
+func TestInvalid(t *testing.T) {
+	for _, c := range [][2]int{{-1, 1}, {1 << 32, 1}, {1, 0}, {1, 1 << 32}} {
+		func() {
+			defer func() {
+				if recover() == nil {
+					t.Errorf("FloorSum(%d, %d, 0, 0) did not panic", c[0], c[1])
+				}
+			}()
+			FloorSum(c[0], c[1], 0, 0)
+		}()
+	}
 }

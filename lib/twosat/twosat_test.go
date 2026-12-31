@@ -2,6 +2,7 @@ package twosat
 
 import (
 	"math/rand/v2"
+	"slices"
 	"testing"
 )
 
@@ -43,5 +44,31 @@ func TestAgainstBruteForce(t *testing.T) {
 		if ok && !satisfies(clauses, func(i int) bool { return values[i] }) {
 			t.Fatalf("%v does not satisfy %v", values, clauses)
 		}
+	}
+}
+
+// The assignment is the one ACL returns: false where nothing forces a value.
+func TestFreeVariables(t *testing.T) {
+	values, ok := New(4).Solve()
+	if !ok || !slices.Equal(values, make([]bool, 4)) {
+		t.Fatal(values, ok)
+	}
+}
+
+// Misuse must panic rather than give a wrong result.
+func TestInvalid(t *testing.T) {
+	s := New(2)
+	for name, f := range map[string]func(){
+		"AddClause(-1, ...)":     func() { s.AddClause(-1, true, 0, true) },
+		"AddClause(..., n, ...)": func() { s.AddClause(0, true, 2, true) },
+	} {
+		func() {
+			defer func() {
+				if recover() == nil {
+					t.Errorf("%s did not panic", name)
+				}
+			}()
+			f()
+		}()
 	}
 }

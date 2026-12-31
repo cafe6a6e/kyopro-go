@@ -84,3 +84,23 @@ func TestFlowLimit(t *testing.T) {
 		t.Fatal(f, c)
 	}
 }
+
+// Misuse must panic rather than give a wrong result.
+func TestInvalid(t *testing.T) {
+	g := New(2)
+	for name, f := range map[string]func(){
+		"Slope(-1, 1)":      func() { g.Slope(-1, 1) },
+		"Slope(1, 1)":       func() { g.Slope(1, 1) },
+		"negative capacity": func() { g.AddEdge(0, 0, -1, 0) },
+		"negative cost":     func() { g.AddEdge(0, 0, 0, -1) },
+	} {
+		func() {
+			defer func() {
+				if recover() == nil {
+					t.Errorf("%s did not panic", name)
+				}
+			}()
+			f()
+		}()
+	}
+}
