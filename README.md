@@ -15,7 +15,7 @@ go run ./cmd/kp --platform atcoder -c practice2 -t a --submit   # テスト後�
 |---|---|
 | `--platform` | `atcoder` または `codeforces` |
 | `-c`, `--contest` | コンテスト ID (例: `abc100`) |
-| `-t`, `--task` | 問題の記号 (例: `b`) |
+| `-t`, `--task` | 問題の記号 (例: `b`、typical90 は `e` または `005`) |
 | `-f`, `--force` | テストが失敗しても提出する |
 | `--submit` | 提出する |
 | `--timeout` | サンプル 1 件の制限時間 (既定 `5s`) |
@@ -88,6 +88,7 @@ var (
 | `lib/suffixarray` | 接尾辞配列 (SA-IS)、LCP 配列 |
 | `lib/segtree` | セグメント木 (任意のモノイド) |
 | `lib/lazysegtree` | 遅延セグメント木 |
+| `lib/modint` | 剰余環の演算 (固定の法、実行時に決める法) |
 
 ## 提出
 

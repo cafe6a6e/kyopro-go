@@ -8,6 +8,14 @@ func TestParseAtCoder(t *testing.T) {
 		t.Fatal(tasks)
 	}
 
+	// Numbered tasks can be named by number or by the end of the screen name. A
+	// letter in the list wins over such an ending.
+	tasks = parseTasks(`<a href="/contests/typical90/tasks/typical90_e">005</a><a href="/contests/typical90/tasks/typical90_e">Sum</a>` +
+		`<a href="/contests/arc/tasks/arc_a">C</a><a href="/contests/arc/tasks/abc_c">A</a>`)
+	if tasks["005"] != "typical90_e" || tasks["e"] != "typical90_e" || tasks["c"] != "arc_a" || tasks["a"] != "abc_c" {
+		t.Fatal(tasks)
+	}
+
 	samples, err := parseAtCoderSamples("<h3>入力例 1</h3><pre>1 &lt; 2\r\n</pre><h3>出力例 1</h3><pre>Yes\r\n</pre>")
 	if err != nil || len(samples) != 1 || samples[0].In != "1 < 2\n" || samples[0].Out != "Yes\n" {
 		t.Fatal(samples, err)

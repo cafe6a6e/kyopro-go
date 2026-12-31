@@ -51,12 +51,29 @@ func (a *AtCoder) taskScreenName() (string, error) {
 	return name, nil
 }
 
-var taskLink = regexp.MustCompile(`<a href="/contests/[^/"]+/tasks/([^"/?]+)">([A-Za-z][A-Za-z0-9]?)</a>`)
+var taskLink = regexp.MustCompile(`<a href="/contests/[^/"]+/tasks/([^"/?]+)">([^<]*)</a>`)
 
+// parseTasks maps task letters to screen names. The first link of a task in the
+// list is its letter, which is a number such as "005" in some contests. The end
+// of the screen name, such as "e" of "typical90_e", works too.
 func parseTasks(page string) map[string]string {
-	tasks := map[string]string{}
+	tasks, suffixes, seen := map[string]string{}, map[string]string{}, map[string]bool{}
 	for _, m := range taskLink.FindAllStringSubmatch(page, -1) {
-		tasks[strings.ToLower(m[2])] = m[1]
+		name, label := m[1], m[2]
+		if seen[name] {
+			continue
+		}
+		seen[name] = true
+		tasks[strings.ToLower(label)] = name
+		if i := strings.LastIndex(name, "_"); i >= 0 {
+			suffixes[strings.ToLower(name[i+1:])] = name
+		}
+	}
+	// A letter in the list wins over the same ending of another screen name.
+	for suffix, name := range suffixes {
+		if _, ok := tasks[suffix]; !ok {
+			tasks[suffix] = name
+		}
 	}
 	return tasks
 }
